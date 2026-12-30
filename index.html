@@ -1865,14 +1865,6 @@ html.is-zoomed{overflow:hidden}   /* 크게 보는 동안 뒤 화면이 움직�
             card.appendChild(body);
             root.appendChild(card);
           });
-          var way = el('div', 'ddet-way');
-          way.appendChild(el('h3', 'ddet-way-t', '오시는 길'));
-          way.appendChild(el('p', '', '부산 금정구 금샘로 271'));
-          way.appendChild(el('p', '', '도시철도 1호선 구서역 1번 출구에서 817m · 전화 051-516-6001'));
-          var wl = el('a', 'ddet-way-link', '오시는 길 자세히 보기');
-          wl.href = '#/directions';
-          way.appendChild(wl);
-          root.appendChild(way);
           root.focus && back.focus({ preventScroll: true });
         }
 
