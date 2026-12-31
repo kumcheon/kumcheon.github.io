@@ -694,7 +694,7 @@ html.is-zoomed{overflow:hidden}   /* 크게 보는 동안 뒤 화면이 움직�
 .dcal-num{align-self:flex-start}
 .dcal-day .dcal-pill{white-space:normal;font-size:max(12px,calc(var(--u)*13));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dcal-day.has-main .dcal-num{background:transparent}
-.dcal-day.span-l .dcal-pill{position:relative;z-index:1;width:calc(300% + var(--gx)*2);max-width:none}
+.dcal-day.span-l .dcal-pill{position:relative;z-index:1;width:calc(100%*var(--n,1) + var(--gx)*(var(--n,1) - 1));max-width:none}
 .dcal-day.span-l{border-right-color:transparent;border-top-right-radius:0;border-bottom-right-radius:0;margin-right:calc(var(--gx)*-1)}
 .dcal-day.span-m{border-left-color:transparent;border-right-color:transparent;border-radius:0;margin-left:calc(var(--gx)*-1);margin-right:calc(var(--gx)*-1)}
 .dcal-day.span-r{border-left-color:transparent;border-top-left-radius:0;border-bottom-left-radius:0;margin-left:calc(var(--gx)*-1)}
@@ -1996,7 +1996,13 @@ html{overflow-x:hidden}
                 mk.setAttribute('aria-hidden', 'true');
                 cell.appendChild(mk);
               }
-              starts.forEach(function (ev) { cell.appendChild(el('span', 'dcal-pill', ev.t)); });
+              starts.forEach(function (ev) {
+                var pill = el('span', 'dcal-pill', ev.t), to = parts(ev.to);
+                // 이어지는 법회의 제목은 그 주에 남은 날만큼, 많아도 3칸까지 넓힙니다.
+                var left = Math.round((new Date(to.y, to.m, to.d) - new Date(yy, mo, dd)) / 86400000) + 1;
+                pill.style.setProperty('--n', Math.min(3, left, 7 - dow, days - dd + 1));
+                cell.appendChild(pill);
+              });
               cell.addEventListener('click', function () { openDay(kk); });
               grid.appendChild(cell);
             })(d);

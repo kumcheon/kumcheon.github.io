@@ -5,11 +5,11 @@
     3월 1일 동지기도
     이 내용은 테스트 입니다.
 
-    3월 10일 ~ 3월 16일 [중요] 참회기도
+    3월 10일 ~ 3월 16일 [참회기도]
     기도 시간 : 오전 10시
 - 2027년 3월 1일, 2027.03.01, 2027-03-01 처럼 연도를 적어도 됩니다.
 - 연도가 없으면 파일을 올린 날을 기준으로 정합니다. (90일 전까지는 지난 날, 그 밖에는 다가오는 날)
-- [중요] 를 붙이면 중요 법회로 표시됩니다.
+- 제목을 [대괄호] 로 감싸면 중요 법회로 표시됩니다. 제목 앞에 [중요] 를 적어도 같습니다.
 
 반영 규칙
 - 파일에서 온 법회에는 'file' 에 파일 이름을 적어 둡니다. 돌 때마다 폴더의 파일 그대로 다시 만들므로,
@@ -36,7 +36,8 @@ SHORT = re.compile(r'(\d{1,2})\s*월\s*(\d{1,2})\s*일')
 DAY = re.compile(r'(\d{1,2})\s*일')
 WEEKDAY = re.compile(r'\s*\([월화수목금토일](?:요일)?\)')
 IMPORTANT = re.compile(r'\s*[\[(]중요[\])]\s*')
-TO = re.compile(r'\s*(?:[~～〜∼]|부터|[-–—](?=\s*\d))\s*')
+BRACKET = re.compile(r'[\[［【]\s*([^\[\]［］【】]+?)\s*[\]］】]$')   # 제목 전체가 대괄호 안에 있을 때만
+TO = re.compile(r'\s*(?:[~～〜∼]|부터|에서|[-–—](?=\s*\d))\s*')
 MARKS = '●○◎■□◆◇▶▷☆★ '
 SEPARATORS = ' \t:：,·-–—'
 
@@ -160,6 +161,9 @@ def parse(lines, ref):
         if not e['title']:
             problems.append('제목이 없습니다: %s' % e['date'])
             continue
+        whole = BRACKET.match(e['title'])     # [동지기도] 처럼 제목을 감싸면 중요 법회입니다.
+        if whole:
+            e['title'], e['important'] = whole.group(1), True
         item = {'date': e['date']}
         if e['_last'] != e['date']:
             item['through'] = e['_last']
