@@ -1829,11 +1829,16 @@ html{overflow-x:hidden}
         // 법회 일정은 같은 저장소의 dharma.json 파일에서 읽습니다.
         var EVENTS = [];
         var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
-        var NOW = new Date();
         function pad(n) { return (n < 10 ? '0' : '') + n; }
         function key(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
-        var TODAY = key(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
-        var BASE = NOW.getFullYear() * 12 + NOW.getMonth();
+        var TODAY, BASE;         // 오늘 날짜, 이번 달
+        function readToday() {
+          var n = new Date();
+          TODAY = key(n.getFullYear(), n.getMonth(), n.getDate());
+          BASE = n.getFullYear() * 12 + n.getMonth();
+        }
+        readToday();
+        // 달력은 늘 이번 달부터 2달 뒤까지만 보입니다 (12월이면 2월까지, 1월이면 3월까지).
         var page = 0;            // 0 이번 달, 1 다음 달, 2 그다음 달
         var view = 'cal';        // 'cal' 달력 · 'day' 날짜별 내용
         var sel = TODAY;
@@ -1932,8 +1937,7 @@ html{overflow-x:hidden}
         }
 
         function renderCal() {
-          var now = new Date();
-          var first = new Date(now.getFullYear(), now.getMonth() + page, 1);
+          var first = new Date(Math.floor(BASE / 12), BASE % 12 + page, 1);
           var yy = first.getFullYear(), mo = first.getMonth();
           root.textContent = '';
 
@@ -2005,6 +2009,18 @@ html{overflow-x:hidden}
         }
 
         function renderAll() { layout.classList.toggle('is-day', view === 'day'); if (view === 'day') renderDay(); else renderCal(); }
+
+        // 화면을 켜 둔 채 날이나 달이 바뀌어도 오늘 표시 · D-day · 보이는 석 달이 따라 바뀌게 합니다.
+        function checkDate() {
+          var day = TODAY, month = BASE;
+          readToday();
+          if (TODAY === day) return;
+          page = Math.min(2, Math.max(0, page - (BASE - month)));
+          if (EVENTS.length) renderAll();
+        }
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) checkDate(); });
+        window.addEventListener('pageshow', checkDate);
+        setInterval(checkDate, 60000);
 
         renderAll();
         fetch('dharma.json', { cache: 'no-cache' })
